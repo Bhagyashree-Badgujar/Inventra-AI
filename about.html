@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | Inventra AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <style>
+    .about-section { max-width:900px; margin: 0 auto; padding: 48px 32px; }
+    .tech-pill { display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:var(--bg-tertiary);border:1px solid var(--border);font-size:0.8125rem;font-weight:600;margin:4px; }
+    .value-card { background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;transition:var(--transition); }
+    .value-card:hover { transform:translateY(-3px);box-shadow:var(--shadow-md); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar"></div>
+    <div class="main-area">
+      <div id="navbar"></div>
+      <div class="page-content" style="padding:0">
+
+        <!-- Hero Banner -->
+        <div style="background:linear-gradient(135deg,#FF3E6C 0%,#2874F0 100%);padding:64px 48px;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><defs><pattern id=%22g%22 width=%2220%22 height=%2220%22 patternUnits=%22userSpaceOnUse%22><circle cx=%221%22 cy=%221%22 r=%221%22 fill=%22rgba(255,255,255,0.08)%22/></pattern></defs><rect width=%22100%25%22 height=%22100%25%22 fill=%22url(%23g)%22/></svg>');"></div>
+          <div style="position:relative;z-index:1;max-width:700px">
+            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:99px;padding:6px 14px;font-size:0.8125rem;font-weight:600;color:white;margin-bottom:20px">🚀 Ideathon Prototype · 2026</div>
+            <h1 style="font-family:'Outfit',sans-serif;font-size:clamp(1.75rem,4vw,3rem);font-weight:900;color:white;margin-bottom:16px;line-height:1.1">The AI Engine Behind<br>Smarter Retail Decisions</h1>
+            <p style="font-size:1.0625rem;color:rgba(255,255,255,0.85);line-height:1.7;max-width:580px">Inventra AI was designed to solve one of retail's oldest problems: the constant struggle between having too much stock in one place, and not enough in another — costing businesses millions every year.</p>
+            <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">
+              <a href="dashboard.html" style="background:white;color:#2874F0;border-radius:99px;padding:12px 24px;font-weight:700;font-size:0.9375rem;text-decoration:none;transition:all .25s;box-shadow:0 4px 12px rgba(0,0,0,0.15)">Enter Dashboard →</a>
+              <a href="index.html" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);border-radius:99px;padding:12px 24px;font-weight:600;font-size:0.9375rem;text-decoration:none">← Back to Home</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="about-section">
+
+          <!-- The Problem We Solve -->
+          <div style="margin-bottom:56px">
+            <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent-pink);margin-bottom:12px">The Problem We Solve</div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:1.875rem;font-weight:800;margin-bottom:16px">Inventory Imbalance is Bleeding Retailers Dry</h2>
+            <p style="font-size:0.9375rem;color:var(--text-secondary);line-height:1.75;margin-bottom:20px">In large retail networks, inventory is almost never in the right place at the right time. Store A might run out of a product while Store B is drowning in the same item — just 50 miles away. Without real-time visibility and predictive intelligence, teams can't respond fast enough.</p>
+            <p style="font-size:0.9375rem;color:var(--text-secondary);line-height:1.75">Inventra AI bridges that gap: it watches stock levels continuously, forecasts demand using velocity trends, and tells managers exactly what to do — in plain, simple language — before a problem becomes a crisis.</p>
+          </div>
+
+          <hr class="hr">
+
+          <!-- How the AI Works -->
+          <div style="margin:48px 0">
+            <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent-blue);margin-bottom:12px">How It Works</div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:1.875rem;font-weight:800;margin-bottom:32px">The Intelligence Behind the Dashboard</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+              <div class="value-card">
+                <div style="font-size:1.5rem;margin-bottom:12px">📊</div>
+                <h4 style="font-weight:700;margin-bottom:8px">Days-of-Supply Analysis</h4>
+                <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">For every product in every store, we calculate exactly how many days of stock remain based on daily sales velocity. Anything under 7 days triggers a High alert. Under 3 days = Critical.</p>
+              </div>
+              <div class="value-card">
+                <div style="font-size:1.5rem;margin-bottom:12px">🔁</div>
+                <h4 style="font-weight:700;margin-bottom:8px">Optimal Transfer Algorithm</h4>
+                <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Our engine identifies stores with surplus (30+ days of excess) and matches them to stores in shortage. It calculates the exact units to move — leaving senders safe while making receivers healthy.</p>
+              </div>
+              <div class="value-card">
+                <div style="font-size:1.5rem;margin-bottom:12px">📈</div>
+                <h4 style="font-weight:700;margin-bottom:8px">Demand Trend Projection</h4>
+                <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Products tagged as trending "up" receive a demand multiplier in the forecast. This prevents the system from underestimating risk in fast-moving categories like electronics and footwear.</p>
+              </div>
+              <div class="value-card">
+                <div style="font-size:1.5rem;margin-bottom:12px">💰</div>
+                <h4 style="font-weight:700;margin-bottom:8px">Revenue Impact Scoring</h4>
+                <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Every suggestion comes with a monetary value — calculated from units transferred × average product price × demand probability. This lets teams prioritize actions by financial impact.</p>
+              </div>
+            </div>
+          </div>
+
+
+
+          <!-- CTA -->
+          <div style="text-align:center;padding:48px 0">
+            <h3 style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:12px">Ready to See It in Action?</h3>
+            <p style="font-size:0.9375rem;color:var(--text-secondary);margin-bottom:28px">Open the dashboard, click ulation, and watch the AI engine work.</p>
+            <a href="dashboard.html" style="background:linear-gradient(135deg,#FF3E6C,#2874F0);color:white;border-radius:12px;padding:16px 36px;font-weight:700;font-size:1.0625rem;text-decoration:none;box-shadow:0 4px 20px rgba(255,62,108,0.4);display:inline-block;transition:all .25s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">Launch Dashboard →</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  InventraTheme.init();
+  document.getElementById('sidebar').innerHTML = buildSidebar('about');
+  document.getElementById('navbar').innerHTML = buildNavbar('About Inventra AI', 'The technology and purpose behind the product');
+});
+</script>
+</body>
+</html>

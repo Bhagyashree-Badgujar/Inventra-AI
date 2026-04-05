@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventra AI – Intelligent Inventory, Zero Guesswork</title>
+  <meta name="description" content="Inventra AI helps retail companies manage inventory smartly using AI – prevent stockouts, eliminate overstock, and maximize revenue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <style>
+    /* Landing-specific overrides */
+    .landing-body { min-height: 100vh; }
+    .hero-visual {
+      position: relative; border-radius: 20px; overflow: hidden;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.18); padding: 28px;
+    }
+    .hero-visual-bar { height: 8px; border-radius: 99px; margin-bottom: 8px; }
+    .benefit-card {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 24px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      transition: var(--transition);
+    }
+    .benefit-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .benefit-num {
+      width: 36px; height: 36px; border-radius: var(--radius-sm); flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
+      color: white; font-family: 'Outfit', sans-serif; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-size: 0.875rem;
+    }
+    .footer { background: var(--bg-secondary); border-top: 1px solid var(--border); padding: 48px 60px; }
+    .problem-card {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px; position: relative;
+    }
+    .problem-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .problem-card.c-red::before { background: var(--accent-rose); }
+    .problem-card.c-amber::before { background: var(--accent-amber); }
+    .problem-card.c-blue::before { background: var(--accent-blue); }
+  </style>
+</head>
+<body class="landing-body">
+
+  <!-- Fixed Landing Navbar -->
+  <header class="landing-nav" id="landing-nav">
+    <a href="index.html" style="display:flex;align-items:center;gap:12px;text-decoration:none" id="nav-logo"></a>
+    <nav class="landing-nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#preview">Preview</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn-icon" onclick="InventraTheme.toggle()" title="Toggle Theme">
+        <span class="theme-icon-sun" id="nav-sun"></span>
+        <span class="theme-icon-moon" id="nav-moon" style="display:none"></span>
+      </button>
+      <a href="dashboard.html" class="btn btn-primary">Launch Dashboard →</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;z-index:1;width:100%">
+      
+      <div class="anim-fade-up">
+        <div class="hero-badge">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--accent-pink);display:inline-block;animation:pulse 2s infinite"></span>
+          NEW · AI-Powered Inventory Platform
+        </div>
+        <h1 class="hero-headline">
+          Smart Inventory.<br>
+          <span class="gradient-text">Zero Guesswork.</span>
+        </h1>
+        <p class="hero-sub">
+          Inventra AI helps retail companies manage stock across all stores automatically. 
+          It predicts when products will run out, finds where stock is wasted, and suggests the best moves — in seconds.
+        </p>
+        <div class="hero-cta">
+          <a href="dashboard.html" class="btn btn-primary btn-xl">
+            <span id="play-icon"></span>
+            Enter Dashboard
+          </a>
+          <a href="#how-it-works" class="btn btn-secondary btn-xl">See How It Works</a>
+        </div>
+        <div style="display:flex;gap:32px;margin-top:40px;flex-wrap:wrap">
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent-pink)">68%</div>
+            <div style="font-size:0.8125rem;color:var(--text-secondary)">Fewer Stockouts</div>
+          </div>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent-blue)">$2.4M</div>
+            <div style="font-size:0.8125rem;color:var(--text-secondary)">Revenue Protected</div>
+          </div>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent-emerald)">14 min</div>
+            <div style="font-size:0.8125rem;color:var(--text-secondary)">Avg. Decision Time</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual — mini dashboard preview -->
+      <div class="anim-float" style="animation-delay:0.3s">
+        <div class="hero-visual">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ff5f56"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#ffbd2e"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#27c93f"></div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-left:8px;font-family:'Outfit',sans-serif;font-weight:600">Inventra AI — Live Dashboard</div>
+          </div>
+          <!-- Mini KPIs -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+            <div style="background:rgba(255,62,108,0.08);border:1px solid rgba(255,62,108,0.2);border-radius:10px;padding:12px">
+              <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:4px">At Risk</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:900;color:var(--accent-rose)">3</div>
+            </div>
+            <div style="background:rgba(40,116,240,0.08);border:1px solid rgba(40,116,240,0.2);border-radius:10px;padding:12px">
+              <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:4px">Total Units</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:900;color:var(--accent-blue)">843</div>
+            </div>
+            <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:12px">
+              <div style="font-size:0.65rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:4px">Transfers</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:900;color:var(--accent-emerald)">5</div>
+            </div>
+          </div>
+          <!-- Mini bar visual -->
+          <div style="background:var(--bg-tertiary);border-radius:10px;padding:14px">
+            <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);margin-bottom:10px">STORE STOCK LEVELS</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px"><span style="color:var(--text-secondary)">NYC Flagship</span><span style="color:var(--accent-rose);font-weight:700">Low</span></div>
+                <div class="progress-track"><div class="progress-fill rose" style="width:18%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px"><span style="color:var(--text-secondary)">Brooklyn Outlet</span><span style="color:var(--accent-emerald);font-weight:700">OK</span></div>
+                <div class="progress-track"><div class="progress-fill emerald" style="width:72%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px"><span style="color:var(--text-secondary)">Chicago Main</span><span style="color:var(--accent-rose);font-weight:700">Critical</span></div>
+                <div class="progress-track"><div class="progress-fill rose" style="width:8%"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- AI recommendation chip -->
+          <div style="display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--bg-tertiary);border-radius:10px;padding:12px;border:1px solid var(--border)">
+            <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--accent-pink),var(--accent-blue));border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline></svg>
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-secondary)"><strong style="color:var(--text-primary)">AI suggests:</strong> Move 50 units from Brooklyn → Chicago Main</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM SECTION -->
+  <section class="section" style="background:var(--bg-secondary);border-top:1px solid var(--border)">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="section-center reveal">
+        <div class="section-label">The Problem</div>
+        <h2 class="section-title">Inventory Issues Cost Retailers Millions Every Year</h2>
+        <p class="section-sub">Without smart systems, companies either run out of products (losing sales) or hold too much stock (wasting money). Both problems happen at the same time — in different stores.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px">
+        <div class="problem-card c-red reveal" data-delay="100">
+          <div style="font-size:2rem;margin-bottom:12px">🚨</div>
+          <h4 style="font-size:1rem;font-weight:700;margin-bottom:8px">Stockouts Kill Sales</h4>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">When a store runs out of a product, customers go to competitors. That's direct revenue loss — and it's preventable.</p>
+          <div style="margin-top:16px;padding:10px;background:rgba(244,63,94,0.06);border-radius:8px;font-size:0.8rem;color:var(--accent-rose);font-weight:600">🔴 $1.1 Trillion lost globally to stockouts/year</div>
+        </div>
+        <div class="problem-card c-amber reveal" data-delay="200">
+          <div style="font-size:2rem;margin-bottom:12px">📦</div>
+          <h4 style="font-size:1rem;font-weight:700;margin-bottom:8px">Overstock Locks Capital</h4>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Too much stock in the wrong place ties up cash that could be used elsewhere — and often leads to markdowns and waste.</p>
+          <div style="margin-top:16px;padding:10px;background:rgba(245,158,11,0.06);border-radius:8px;font-size:0.8rem;color:var(--accent-amber);font-weight:600">🟡 $471B tied up in excess inventory annually</div>
+        </div>
+        <div class="problem-card c-blue reveal" data-delay="300">
+          <div style="font-size:2rem;margin-bottom:12px">🔍</div>
+          <h4 style="font-size:1rem;font-weight:700;margin-bottom:8px">No Visibility Across Stores</h4>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">Inventory teams work blind — they can't see the full picture quickly enough to make smart decisions in time.</p>
+          <div style="margin-top:16px;padding:10px;background:rgba(40,116,240,0.06);border-radius:8px;font-size:0.8rem;color:var(--accent-blue);font-weight:600">🔵 60% of managers say visibility is their #1 challenge</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION SECTION -->
+  <section class="section">
+    <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+      <div class="reveal">
+        <div class="section-label">The Solution</div>
+        <h2 class="section-title">Inventra AI Sees Everything. Acts Instantly.</h2>
+        <p class="section-sub" style="margin-bottom:32px">Our AI engine monitors stock across every store in real time, predicts problems before they happen, and tells you exactly what to do — in plain English.</p>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="benefit-card">
+            <div class="benefit-num">1</div>
+            <div><strong style="display:block;margin-bottom:4px">Predict Before It Happens</strong><span style="font-size:0.875rem;color:var(--text-secondary)">See which stores will run out of stock in the next 3–14 days before it actually happens.</span></div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-num">2</div>
+            <div><strong style="display:block;margin-bottom:4px">Smart Transfer Suggestions</strong><span style="font-size:0.875rem;color:var(--text-secondary)">AI recommends exact stock moves between stores — with reasoning and revenue impact shown clearly.</span></div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-num">3</div>
+            <div><strong style="display:block;margin-bottom:4px">Risk & Revenue Intelligence</strong><span style="font-size:0.875rem;color:var(--text-secondary)">Every alert comes with a risk score and estimated revenue saved, so you prioritize the right actions.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" data-delay="200">
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px;box-shadow:var(--shadow-lg)">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.08em;margin-bottom:16px">AI SUGGESTION EXAMPLE</div>
+          <div style="background:linear-gradient(135deg,rgba(255,62,108,0.05),rgba(40,116,240,0.05));border:1px solid rgba(40,116,240,0.2);border-radius:12px;padding:20px;margin-bottom:16px">
+            <div style="font-weight:700;margin-bottom:8px;font-size:0.9375rem">Move 50 units: <span style="color:var(--accent-pink)">Brooklyn</span> → <span style="color:var(--accent-blue)">Chicago</span></div>
+            <div style="font-size:0.8125rem;color:var(--text-secondary);line-height:1.6">Chicago Main has only <strong>8 units</strong> of Quantum Laptop Pro left — at current sales velocity it will stockout in <strong>less than 1 day</strong>. Brooklyn Outlet has a surplus of 156 units with slow-moving demand.</div>
+            <div style="display:flex;gap:12px;margin-top:14px">
+              <div style="background:rgba(16,185,129,0.1);border-radius:8px;padding:8px 12px;font-size:0.8rem;font-weight:700;color:var(--accent-emerald)">💰 Saves $85,000</div>
+              <div style="background:rgba(255,62,108,0.1);border-radius:8px;padding:8px 12px;font-size:0.8rem;font-weight:700;color:var(--accent-rose)">🔥 Risk: Critical → OK</div>
+            </div>
+          </div>
+          <a href="dashboard.html" class="btn btn-primary" style="width:100%;justify-content:center">See Full Dashboard →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section id="features" class="section" style="background:var(--bg-secondary);border-top:1px solid var(--border)">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="section-center reveal">
+        <div class="section-label">Features</div>
+        <h2 class="section-title">Everything You Need to Master Inventory</h2>
+        <p class="section-sub">Powerful AI tools built specifically for retail operations teams — no technical knowledge required.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card c1 reveal" data-delay="100">
+          <div class="feature-icon" style="background:rgba(255,62,108,0.1);color:var(--accent-pink)">🗺️</div>
+          <h4>Predictive Heatmap</h4>
+          <p>See all your stores color-coded by risk level — red means danger, green means safe. Spot problems at a glance.</p>
+        </div>
+        <div class="feature-card c2 reveal" data-delay="200">
+          <div class="feature-icon" style="background:rgba(40,116,240,0.1);color:var(--accent-blue)">🔁</div>
+          <h4>AI Transfer Engine</h4>
+          <p>AI automatically figures out which stocks need to move between stores to prevent shortages and avoid waste.</p>
+        </div>
+        <div class="feature-card c3 reveal" data-delay="300">
+          <div class="feature-icon" style="background:rgba(16,185,129,0.1);color:var(--accent-emerald)">⏳</div>
+          <h4>Future Simulation</h4>
+          <p>Click "run" and see what your inventory situation looks like 7 days from now, with and without action.</p>
+        </div>
+        <div class="feature-card c4 reveal" data-delay="100">
+          <div class="feature-icon" style="background:rgba(245,158,11,0.1);color:var(--accent-amber)">📊</div>
+          <h4>Before vs After</h4>
+          <p>Visually compare what happens if you do nothing vs. if you follow the AI recommendations. Numbers speak clearly.</p>
+        </div>
+        <div class="feature-card c5 reveal" data-delay="200">
+          <div class="feature-icon" style="background:rgba(99,102,241,0.1);color:var(--accent-indigo)">🚨</div>
+          <h4>Smart Alerts</h4>
+          <p>Every critical issue surfaces instantly with a plain-language explanation of what went wrong and what to do next.</p>
+        </div>
+        <div class="feature-card c6 reveal" data-delay="300">
+          <div class="feature-icon" style="background:rgba(244,63,94,0.1);color:var(--accent-rose)">📈</div>
+          <h4>Revenue Impact Tracking</h4>
+          <p>Every suggestion shows exactly how much money you'll save or recover. Prioritize actions by financial impact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="section">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="section-center reveal">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">Simple 4-Step Process</h2>
+        <p class="section-sub">From data to decision in under 60 seconds. No complex setup — just open the dashboard and act.</p>
+      </div>
+      <div class="steps-grid reveal" data-delay="200">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <h4>Inventory Loaded</h4>
+          <p>All store stock levels, sales velocities and product data are loaded automatically.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <h4>AI Analyses Risk</h4>
+          <p>The engine calculates days-of-supply for every store and flags critical issues.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <h4>Suggestions Generated</h4>
+          <p>Optimal stock transfers are recommended with full reasoning and revenue impact.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <h4>Team Takes Action</h4>
+          <p>Inventory managers approve suggestions and execute transfers in one click.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PREVIEW -->
+  <section id="preview" class="section" style="background:var(--bg-secondary);border-top:1px solid var(--border)">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="section-center reveal">
+        <div class="section-label">Product Preview</div>
+        <h2 class="section-title">A Glimpse Into the Dashboard</h2>
+        <p class="section-sub">Everything is clear, visual, and actionable. No clutter. No confusion.</p>
+      </div>
+      <div class="reveal" data-delay="200" style="margin-top:48px">
+        <div class="preview-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;">Global Command Center</div>
+            <div style="display:flex;gap:8px">
+              <span class="badge badge-success badge-pulse">Live</span>
+              <span class="badge badge-info">5 AI Actions Ready</span>
+            </div>
+          </div>
+          <div class="preview-kpis">
+            <div class="preview-kpi">
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:8px">Total Inventory</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:900;color:var(--accent-blue)">843</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary)">Units across 5 stores</div>
+            </div>
+            <div class="preview-kpi">
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:8px">Active Risks</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:900;color:var(--accent-rose)">3 Critical</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary)">Needs attention now</div>
+            </div>
+            <div class="preview-kpi">
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:8px">Revenue at Risk</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:900;color:var(--accent-amber)">$204K</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary)">Can be saved by transfers</div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:12px">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">Open Full Dashboard →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px" id="footer-logo"></div>
+      <div style="display:flex;gap:20px">
+        <a href="dashboard.html" style="font-size:0.8125rem;color:var(--text-secondary)">Dashboard</a>
+        <a href="about.html" style="font-size:0.8125rem;color:var(--text-secondary)">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      InventraTheme.init();
+      document.getElementById('nav-logo').innerHTML = window.logoHTML;
+      document.getElementById('footer-logo').innerHTML = window.logoHTML;
+      document.getElementById('play-icon').innerHTML = Icons.play;
+      document.getElementById('nav-sun').innerHTML = Icons.sun;
+      document.getElementById('nav-moon').innerHTML = Icons.moon;
+      initScrollReveal();
+
+      // Shrink navbar on scroll
+      const nav = document.getElementById('landing-nav');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 60) nav.style.height = '60px';
+        else nav.style.height = '72px';
+      });
+    });
+  </script>
+</body>
+</html>

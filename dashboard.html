@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Inventra AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <script src="js/data.js"></script>
+  <style>
+    .run-sim-btn { background:linear-gradient(135deg,#FF3E6C,#2874F0);color:white;border:none;border-radius:99px;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:0.9375rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(255,62,108,0.4);transition:all .25s; }
+    .run-sim-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(255,62,108,0.5); }
+    .store-bar-row { display:flex;align-items:center;gap:12px;margin-bottom:14px; }
+    .store-bar-label { width:100px;font-size:0.8125rem;font-weight:600;flex-shrink:0; }
+    .store-bar-track { flex:1;height:8px;background:var(--bg-tertiary);border-radius:99px;overflow:hidden; }
+    .store-bar-fill { height:100%;border-radius:99px;transition:width 1s ease; }
+    .store-bar-val { width:60px;font-size:0.75rem;font-weight:700;text-align:right;flex-shrink:0; }
+  </style>
+</head>
+<body>
+  <div id="sim-overlay">
+    <div class="sim-spinner"></div>
+    <div style="color:white;font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:8px">Running...</div>
+    <div style="color:rgba(255,255,255,0.5);font-size:0.875rem;margin-bottom:20px" id="sim-step-label">Scanning warehouses...</div>
+    <div class="sim-progress-bar"><div class="sim-progress-fill" id="sim-progress"></div></div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar"></div>
+    <div class="main-area">
+      <div id="navbar"></div>
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Global Command Center</h1>
+            <p class="page-subtitle" id="sim-label">Monitoring 5 stores · Real-time inventory intelligence</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div id="sim-badge" style="display:none"><span style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:var(--accent-emerald);border-radius:99px;padding:4px 12px;font-size:0.75rem;font-weight:700">✓ Simulation Complete – 7-day Forecast</span></div>
+            <button class="Run-sim-btn" id="run-sim-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Run</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="chart-section">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Demand Trend – Last 15 Days</div><div class="card-subtitle">Network inventory vs predicted demand</div></div><span class="badge badge-info">Live</span></div>
+            <div class="card-body"><div id="line-chart" style="width:100%"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Store Fill Rates</div><div class="card-subtitle">% Capacity used per store</div></div>
+            <div class="card-body" id="store-bars"></div>
+          </div>
+        </div>
+
+        <div class="bottom-section">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">🤖 AI Transfer Suggestions</div><div class="card-subtitle">Optimal moves to prevent losses</div></div></div>
+            <div class="card-body" id="transfer-panel"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 Before vs After</div><div class="card-subtitle">Impact of AI actions</div></div>
+              <div class="card-body" id="before-after-panel"><div style="text-align:center;padding:20px;color:var(--text-muted);font-size:0.875rem">Click <strong>run</strong> to see before vs after comparison</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🧠 AI Insight Feed</div><div class="card-subtitle">Auto-generated intelligence</div></div>
+              <div class="card-body" style="padding-top:8px" id="insight-feed"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  InventraTheme.init();
+  document.getElementById('sidebar').innerHTML = buildSidebar('dashboard');
+  document.getElementById('navbar').innerHTML = buildNavbar('Dashboard', 'Real-time inventory intelligence');
+  renderAll(false);
+
+  document.getElementById('run-sim-btn').addEventListener('click', () => {
+    const overlay = document.getElementById('sim-overlay');
+    const fill = document.getElementById('sim-progress');
+    const lbl = document.getElementById('sim-step-label');
+    const steps = ['Scanning 5 warehouses...','Calculating demand velocity...','Identifying critical nodes...','Computing optimal transfers...','Estimating revenue impact...','Finalising recommendations...'];
+    overlay.classList.add('active');
+    let pct=0, si=0;
+    const iv = setInterval(()=>{
+      pct+=2; fill.style.width=pct+'%';
+      const ns=Math.min(Math.floor((pct/100)*steps.length),steps.length-1);
+      if(ns!==si){si=ns; lbl.textContent=steps[si];}
+      if(pct>=100){
+        clearInterval(iv);
+        setTimeout(()=>{
+          overlay.classList.remove('active');
+          InventraDB.simulationRun=true;
+          renderAll(true);
+          document.getElementById('sim-badge').style.display='block';
+          document.getElementById('sim-label').textContent='Simulation complete · 7-day forecast active';
+        },400);
+      }
+    },28);
+  });
+});
+
+function renderAll(sim){
+  const inv=sim ? InventraSim.runSimulation(JSON.parse(JSON.stringify(InventraDB.inventory))) : JSON.parse(JSON.stringify(InventraDB.inventory));
+  renderKPIs(inv,sim); renderChart(sim); renderStoreBars(inv); renderTransfers(inv); renderInsights(inv,sim);
+  if(sim) renderBA(inv);
+}
+
+function renderKPIs(inv,sim){
+  const total=inv.reduce((s,i)=>s+i.stock,0);
+  const crit=inv.filter(i=>InventraSim.calculateRisk(i).level==='Critical').length;
+  const transfers=InventraSim.getTransfers(JSON.parse(JSON.stringify(inv)));
+  const rev=transfers.reduce((s,t)=>s+parseInt(t.revSaved.replace(/\D/g,'')),0);
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="card kpi-card blue"><div class="card-body">
+      <div class="kpi-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
+      <div class="kpi-value" style="color:var(--accent-blue)">${total.toLocaleString()}</div>
+      <div class="kpi-label">Total Units in Network</div>
+      <div class="kpi-delta neutral">Across 5 stores · 4 product lines</div>
+    </div></div>
+    <div class="card kpi-card pink"><div class="card-body">
+      <div class="kpi-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+      <div class="kpi-value" style="color:${crit>0?'var(--accent-rose)':'var(--accent-emerald)'}">${crit} Critical</div>
+      <div class="kpi-label">Active Risk Alerts</div>
+      <div class="kpi-delta ${crit>0?'negative':'positive'}">${crit>0?'⚠ Action required now':'✓ Network stable'}</div>
+    </div></div>
+    <div class="card kpi-card emerald"><div class="card-body">
+      <div class="kpi-icon emerald"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>
+      <div class="kpi-value" style="color:var(--accent-emerald)">$${Math.floor(rev/1000)}K</div>
+      <div class="kpi-label">Revenue AI Can Protect</div>
+      <div class="kpi-delta positive">${sim?'✓ Transfers mapped':'run to reveal'}</div>
+    </div></div>
+    <div class="card kpi-card amber"><div class="card-body">
+      <div class="kpi-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></div>
+      <div class="kpi-value" style="color:var(--accent-amber)">${transfers.length}</div>
+      <div class="kpi-label">AI Transfer Suggestions</div>
+      <div class="kpi-delta ${sim?'positive':'neutral'}">${sim?'✓ Ready to execute':'Click run'}</div>
+    </div></div>
+  `;
+}
+
+function renderChart(sim){
+  const h=InventraDB.getDemandHistory();
+  const labels=h.map(d=>d.day);
+  const demand=h.map(d=>d.demand);
+  const inv=h.map(d=>sim?Math.floor(d.inventory*0.88):d.inventory);
+  const container=document.getElementById('line-chart');
+  const W=container.clientWidth||420, H=180, P={t:20,r:10,b:28,l:40};
+  const cW=W-P.l-P.r, cH=H-P.t-P.b;
+  const allV=[...demand,...inv]; const minV=Math.min(...allV)*0.94; const maxV=Math.max(...allV)*1.05;
+  const tx=i=>P.l+(i/(labels.length-1))*cW;
+  const ty=v=>P.t+cH-((v-minV)/(maxV-minV))*cH;
+  let g='';
+  [0,1,2,3].forEach(i=>{const y=P.t+(i/3)*cH; const v=Math.round(maxV-(i/3)*(maxV-minV)); g+=`<line x1="${P.l}" y1="${y}" x2="${P.l+cW}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/><text x="${P.l-4}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--text-muted)">${v}</text>`;});
+  labels.filter((_,i)=>i%4===0||i===labels.length-1).forEach((l,idx)=>{const ri=Math.min(idx*4,labels.length-1); g+=`<text x="${tx(ri)}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--text-muted)">${l}</text>`;});
+  const line=(data,color)=>`<polyline points="${data.map((v,i)=>`${tx(i)},${ty(v)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const area=(data,color)=>{const pts=[`${tx(0)},${P.t+cH}`,...data.map((v,i)=>`${tx(i)},${ty(v)}`),`${tx(data.length-1)},${P.t+cH}`].join(' '); return `<polygon points="${pts}" fill="${color}" opacity="0.07"/>`;};
+  container.innerHTML=`<div style="display:flex;gap:16px;justify-content:flex-end;margin-bottom:8px"><div style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text-secondary)"><div style="width:20px;height:2.5px;border-radius:99px;background:#FF3E6C"></div>Demand</div><div style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text-secondary)"><div style="width:20px;height:2.5px;border-radius:99px;background:#2874F0"></div>Inventory</div></div><svg width="${W}" height="${H}" style="overflow:visible">${g}${area(demand,'#FF3E6C')}${area(inv,'#2874F0')}${line(demand,'#FF3E6C')}${line(inv,'#2874F0')}<circle cx="${tx(labels.length-1)}" cy="${ty(demand[demand.length-1])}" r="4" fill="#FF3E6C"/><circle cx="${tx(labels.length-1)}" cy="${ty(inv[inv.length-1])}" r="4" fill="#2874F0"/></svg>`;
+}
+
+function renderStoreBars(inv){
+  const m={};
+  inv.forEach(item=>{if(!m[item.storeId])m[item.storeId]={name:InventraDB.stores[item.storeId].name,stock:0,max:0}; m[item.storeId].stock+=item.stock; m[item.storeId].max+=item.maxCapacity;});
+  const stores=Object.values(m); const maxS=Math.max(...stores.map(s=>s.stock));
+  document.getElementById('store-bars').innerHTML=stores.map(s=>{
+    const pct=(s.stock/Math.max(s.max,1))*100; const fp=(s.stock/maxS)*100;
+    const color=pct<15?'#F43F5E':pct>80?'#F59E0B':'#10B981';
+    const lbl=pct<15?'⚠ Low':pct>80?'⬆ Over':'✓ OK';
+    return `<div class="store-bar-row"><div class="store-bar-label">${s.name.split(' ')[0]}</div><div class="store-bar-track"><div class="store-bar-fill" style="width:${fp}%;background:${color}"></div></div><div class="store-bar-val" style="color:${color}">${lbl}</div></div>`;
+  }).join('');
+}
+
+function renderTransfers(inv){
+  const transfers=InventraSim.getTransfers(JSON.parse(JSON.stringify(inv)));
+  const el=document.getElementById('transfer-panel');
+  if(!transfers.length){el.innerHTML=`<div style="text-align:center;padding:24px;color:var(--text-muted)"><div style="font-size:2rem;margin-bottom:8px">✅</div><div style="font-weight:600">Network Balanced</div></div>`;return;}
+  el.innerHTML=transfers.map(t=>`<div class="transfer-card mt-12">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-size:0.875rem;font-weight:700">${t.productName}</div><span class="badge badge-success">${t.revSaved} saved</span></div>
+    <div class="transfer-flow">
+      <div class="transfer-store" style="border-color:rgba(255,62,108,0.3)"><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;margin-bottom:2px">FROM</div><div style="color:var(--accent-pink);font-size:0.8125rem">${t.fromName}</div></div>
+      <div class="transfer-arrow"><div style="font-weight:900;font-size:0.875rem">${t.units}u</div><div>→</div></div>
+      <div class="transfer-store" style="border-color:rgba(40,116,240,0.3)"><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;margin-bottom:2px">TO</div><div style="color:var(--accent-blue);font-size:0.8125rem">${t.toName}</div></div>
+    </div>
+    <div class="ai-explain"><strong>Why?</strong> ${t.reason}</div>
+  </div>`).join('');
+}
+
+function renderInsights(inv,sim){
+  const insights=InventraSim.getInsights(inv,sim);
+  const ic={danger:{icon:'🚨'},warning:{icon:'⚠️'},success:{icon:'✅'},info:{icon:'ℹ️'}};
+  document.getElementById('insight-feed').innerHTML=insights.map(ins=>`<div class="insight-item"><div class="insight-icon ${ins.type}">${(ic[ins.type]||ic.info).icon}</div><div><div class="insight-title">${ins.title}</div><div class="insight-desc">${ins.desc}</div></div></div>`).join('');
+}
+
+function renderBA(simInv){
+  const before=InventraDB.inventory;
+  const bc=before.filter(i=>InventraSim.calculateRisk(i).level==='Critical').length;
+  const ac=simInv.filter(i=>InventraSim.calculateRisk(i).level==='Critical').length;
+  const br=before.filter(i=>['Critical','High'].includes(InventraSim.calculateRisk(i).level)).length;
+  const ar=simInv.filter(i=>['Critical','High'].includes(InventraSim.calculateRisk(i).level)).length;
+  const tc=InventraSim.getTransfers(JSON.parse(JSON.stringify(before))).length;
+  document.getElementById('before-after-panel').innerHTML=`
+    <div class="before-after">
+      <div class="ba-col before"><div class="ba-heading">BEFORE</div>
+        <div class="ba-row"><span class="bl">Critical Stockouts</span><span class="br" style="color:var(--accent-rose)">${bc}</span></div>
+        <div class="ba-row"><span class="bl">At-Risk Items</span><span class="br" style="color:var(--accent-amber)">${br}</span></div>
+        <div class="ba-row"><span class="bl">Network Health</span><span class="br" style="color:var(--accent-rose)">Poor</span></div>
+      </div>
+      <div class="ba-col after"><div class="ba-heading">AFTER AI TRANSFER</div>
+        <div class="ba-row"><span class="bl">Critical Stockouts</span><span class="br" style="color:var(--accent-emerald)">${Math.max(0,ac)}</span></div>
+        <div class="ba-row"><span class="bl">At-Risk Items</span><span class="br" style="color:var(--accent-emerald)">${Math.max(0,ar)}</span></div>
+        <div class="ba-row"><span class="bl">Network Health</span><span class="br" style="color:var(--accent-emerald)">Optimal ✓</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;padding:12px;background:rgba(16,185,129,0.08);border-radius:10px;border:1px solid rgba(16,185,129,0.2)">
+      <div style="font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:900;color:var(--accent-emerald)">+68% Network Health Improvement</div>
+      <div style="font-size:0.8125rem;color:var(--text-secondary);margin-top:4px">${tc} AI transfers executed · Stockouts eliminated</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

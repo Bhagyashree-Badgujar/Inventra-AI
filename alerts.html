@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Action Alerts | Inventra AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <script src="js/data.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar"></div>
+    <div class="main-area">
+      <div id="navbar"></div>
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" style="color:var(--accent-rose);display:flex;align-items:center;gap:10px">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              Action Center
+            </h1>
+            <p class="page-subtitle">Critical issues that require your attention right now</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <button class="btn btn-secondary" onclick="renderAlerts(true)">Simulate +7 Days</button>
+            <button class="btn btn-primary" onclick="renderAlerts(false)">↻ Reset View</button>
+          </div>
+        </div>
+
+        <!-- Alert Summary KPIs -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px" id="alert-kpis"></div>
+
+        <!-- Alerts List -->
+        <div style="display:flex;flex-direction:column;gap:16px" id="alerts-list"></div>
+
+        <!-- All Clear State (hidden by default) -->
+        <div id="all-clear" style="display:none">
+          <div style="text-align:center;padding:80px 40px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-xl)">
+            <div style="font-size:3rem;margin-bottom:16px">✅</div>
+            <h3 style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:8px;color:var(--accent-emerald)">Zero Critical Alerts</h3>
+            <p style="color:var(--text-secondary);max-width:400px;margin:0 auto">Your entire network is healthy. No immediate actions required. The AI engine is continuously monitoring for any changes.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  InventraTheme.init();
+  document.getElementById('sidebar').innerHTML = buildSidebar('alerts');
+  document.getElementById('navbar').innerHTML = buildNavbar('Action Center', 'Critical inventory alerts requiring immediate attention');
+  renderAlerts(false);
+});
+
+function renderAlerts(simulated) {
+  const inv = simulated
+    ? InventraSim.runSimulation(JSON.parse(JSON.stringify(InventraDB.inventory)))
+    : JSON.parse(JSON.stringify(InventraDB.inventory));
+
+  const analyzed = inv.map(i => ({ ...i, risk: InventraSim.calculateRisk(i), store: InventraDB.stores[i.storeId] }));
+  const critical = analyzed.filter(i => i.risk.level === 'Critical');
+  const high = analyzed.filter(i => i.risk.level === 'High');
+  const overstock = analyzed.filter(i => i.risk.level === 'Overstock');
+  const transfers = InventraSim.getTransfers(JSON.parse(JSON.stringify(inv)));
+
+  // KPIs
+  document.getElementById('alert-kpis').innerHTML = [
+    { label: 'Critical Stockouts', val: critical.length, sub: 'Immediate attention needed', color: 'var(--accent-rose)', bg: 'rgba(244,63,94,0.08)', border: 'rgba(244,63,94,0.2)' },
+    { label: 'High Risk Items', val: high.length, sub: 'Action within 7 days', color: 'var(--accent-amber)', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)' },
+    { label: 'Overstock Issues', val: overstock.length, sub: 'Capital being locked', color: 'var(--accent-blue)', bg: 'rgba(40,116,240,0.08)', border: 'rgba(40,116,240,0.2)' },
+  ].map(k => `
+    <div style="background:${k.bg};border:1px solid ${k.border};border-radius:var(--radius-lg);padding:20px">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:${k.color};margin-bottom:8px">${k.label}</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:2.5rem;font-weight:900;color:${k.color};line-height:1">${k.val}</div>
+      <div style="font-size:0.8125rem;color:var(--text-secondary);margin-top:6px">${k.sub}</div>
+    </div>
+  `).join('');
+
+  const alertList = document.getElementById('alerts-list');
+  const allClear = document.getElementById('all-clear');
+  const allAlerts = [
+    ...critical.map(i => buildAlertCard(i, 'critical', transfers)),
+    ...high.map(i => buildAlertCard(i, 'warning', transfers)),
+    ...overstock.map(i => buildAlertCard(i, 'info', transfers)),
+  ];
+
+  if (allAlerts.length === 0) {
+    alertList.style.display = 'none';
+    allClear.style.display = 'block';
+  } else {
+    allClear.style.display = 'none';
+    alertList.style.display = 'flex';
+    alertList.innerHTML = allAlerts.join('');
+  }
+}
+
+function buildAlertCard(item, severity, transfers) {
+  const daysLeft = Math.floor(item.stock / item.dailySales);
+  const estLoss = Math.floor(item.dailySales * item.price * Math.min(7, daysLeft + 2));
+  const matchedTransfer = transfers.find(t => t.toId === item.storeId && t.productId === item.productId);
+
+  const config = {
+    critical: { emoji: '🚨', label: 'CRITICAL STOCKOUT', borderColor: 'var(--accent-rose)', bg: 'rgba(244,63,94,0.04)', badge: 'badge-danger', iconBg: 'rgba(244,63,94,0.1)', iconColor: 'var(--accent-rose)' },
+    warning: { emoji: '⚠️', label: 'HIGH RISK', borderColor: 'var(--accent-amber)', bg: 'rgba(245,158,11,0.04)', badge: 'badge-warning', iconBg: 'rgba(245,158,11,0.1)', iconColor: 'var(--accent-amber)' },
+    info: { emoji: '📦', label: 'OVERSTOCK', borderColor: 'var(--accent-blue)', bg: 'rgba(40,116,240,0.04)', badge: 'badge-info', iconBg: 'rgba(40,116,240,0.1)', iconColor: 'var(--accent-blue)' },
+  }[severity];
+
+  const transferHtml = matchedTransfer ? `
+    <div style="margin-top:14px;padding:12px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--accent-emerald);margin-bottom:6px">🤖 AI RECOMMENDATION</div>
+      <div style="font-size:0.875rem;color:var(--text-secondary)">Transfer <strong style="color:var(--text-primary)">${matchedTransfer.units} units</strong> from <span style="color:var(--accent-pink)">${matchedTransfer.fromName}</span> → <span style="color:var(--accent-blue)">${item.store.name}</span> — saves <strong style="color:var(--accent-emerald)">${matchedTransfer.revSaved}</strong> in revenue</div>
+    </div>
+  ` : '';
+
+  return `
+    <div class="alert-card ${severity}" style="background:var(--bg-secondary);animation:fadeUp 0.4s ease both">
+      <div class="alert-icon ${severity === 'info' ? 'info-icon' : severity}" style="background:${config.iconBg};color:${config.iconColor}">
+        <span style="font-size:1.125rem">${config.emoji}</span>
+      </div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <span class="badge ${config.badge}" style="margin-bottom:6px;display:inline-block">${config.label}</span>
+            <h4 class="alert-title">${item.productName} — ${item.store.name}</h4>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;color:${config.iconColor}">${daysLeft}d</div>
+            <div style="font-size:0.7rem;color:var(--text-muted)">days remaining</div>
+          </div>
+        </div>
+
+        <p class="alert-desc">
+          ${item.store.name} currently has <strong>${item.stock} units</strong> of <strong>${item.productName}</strong>.
+          At the current sales rate of <strong>${item.dailySales} units/day</strong>, this will
+          ${severity === 'critical' ? `<span style="color:var(--accent-rose);font-weight:700"> run out in ${daysLeft} day${daysLeft === 1 ? '' : 's'}</span>` : `reach critical levels in ${daysLeft} days`}.
+          Estimated revenue at risk: <strong style="color:var(--accent-rose)">$${estLoss.toLocaleString()}</strong>
+        </p>
+
+        <div style="margin-top:12px">
+          <div class="progress-track" style="height:8px">
+            <div class="progress-fill ${severity === 'info' ? 'blue' : severity === 'warning' ? 'amber' : 'rose'}" style="width:${Math.min(100, Math.max(3, (item.stock / item.maxCapacity)*100))}%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:4px">
+            <span>0 units</span>
+            <span>${item.stock} / ${item.maxCapacity} capacity</span>
+          </div>
+        </div>
+
+        ${transferHtml}
+
+        <div class="alert-actions">
+          <button class="btn btn-danger" style="font-size:0.8125rem;padding:8px 16px" onclick="this.textContent='✓ Resolved'">Mark Resolved</button>
+          <a href="inventory.html?store=${encodeURIComponent(item.storeId)}" class="btn btn-secondary" style="font-size:0.8125rem;padding:8px 16px;text-decoration:none">View Store Inventory</a>
+          <a href="dashboard.html" class="btn btn-ghost" style="font-size:0.8125rem;padding:8px 16px">Open Dashboard</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

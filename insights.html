@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Insights | Inventra AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <script src="js/data.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar"></div>
+    <div class="main-area">
+      <div id="navbar"></div>
+      <div class="page-content">
+
+        <div class="page-header">
+          <div><h1 class="page-title">AI Insights</h1><p class="page-subtitle">Plain-language intelligence generated from your inventory data</p></div>
+          <button class="btn btn-primary" id="refresh-btn">↻ Refresh Intelligence</button>
+        </div>
+
+        <!-- Trend Bars - Store comparison -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📊 Store vs Store Comparison</div><div class="card-subtitle">Daily sales velocity compared across stores</div></div>
+            <div class="card-body" id="store-compare-chart" style="min-height:140px"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📦 Product Demand Ranking</div><div class="card-subtitle">Which products need most attention</div></div>
+            <div class="card-body" id="product-demand-chart" style="min-height:140px"></div>
+          </div>
+        </div>
+
+        <!-- Insights Feed -->
+        <div class="card">
+          <div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:16px">
+            <div><div class="card-title">🧠 Full Insight Feed</div><div class="card-subtitle">Auto-generated AI observations in simple language</div></div>
+            <span class="badge badge-success badge-pulse">Live</span>
+          </div>
+          <div style="padding:24px" id="insights-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  InventraTheme.init();
+  document.getElementById('sidebar').innerHTML = buildSidebar('insights');
+  document.getElementById('navbar').innerHTML = buildNavbar('AI Insights', 'Intelligent observations about your inventory');
+  renderPage();
+  document.getElementById('refresh-btn').addEventListener('click', renderPage);
+});
+
+function renderPage() {
+  const inv = JSON.parse(JSON.stringify(InventraDB.inventory));
+  renderStoreCompare(inv);
+  renderProductDemand(inv);
+  renderInsightsList(inv);
+}
+
+function renderStoreCompare(inv) {
+  const storeMap = {};
+  inv.forEach(i => {
+    if (!storeMap[i.storeId]) storeMap[i.storeId] = { name: InventraDB.stores[i.storeId].name.split(' ')[0], sales: 0 };
+    storeMap[i.storeId].sales += i.dailySales;
+  });
+  const stores = Object.values(storeMap);
+  const max = Math.max(...stores.map(s => s.sales));
+  const container = document.getElementById('store-compare-chart');
+  container.innerHTML = stores.map(s => {
+    const pct = (s.sales / max) * 100;
+    return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:80px;font-size:0.8125rem;font-weight:600;flex-shrink:0">${s.name}</div>
+      <div style="flex:1;height:8px;background:var(--bg-tertiary);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-pink),var(--accent-blue));transition:width 1s ease"></div></div>
+      <div style="width:40px;font-size:0.75rem;font-weight:700;text-align:right;color:var(--accent-blue)">${s.sales.toFixed(0)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderProductDemand(inv) {
+  const prodMap = {};
+  inv.forEach(i => {
+    if (!prodMap[i.productId]) prodMap[i.productId] = { name: i.productName.split(' ').slice(0,2).join(' '), risk: 0 };
+    const r = InventraSim.calculateRisk(i);
+    prodMap[i.productId].risk = Math.max(prodMap[i.productId].risk, r.score);
+  });
+  const prods = Object.values(prodMap);
+  const max = Math.max(...prods.map(p => p.risk));
+  const container = document.getElementById('product-demand-chart');
+  container.innerHTML = prods.map(p => {
+    const pct = (p.risk / max) * 100;
+    const color = p.risk >= 75 ? 'var(--accent-rose)' : p.risk >= 60 ? 'var(--accent-amber)' : 'var(--accent-emerald)';
+    return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:80px;font-size:0.8125rem;font-weight:600;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+      <div style="flex:1;height:8px;background:var(--bg-tertiary);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;border-radius:99px;background:${color};transition:width 1s ease"></div></div>
+      <div style="width:60px;font-size:0.75rem;font-weight:700;text-align:right" style="color:${color}">Risk ${p.risk}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInsightsList(inv) {
+  const insights = InventraSim.getInsights(inv, false);
+  const extra = [
+    { type: 'info', title: 'Sales Velocity Increasing', desc: 'Average daily sales across the network have grown 12% over the past 14 days. Consider building buffer stock at high-velocity stores.' },
+    { type: 'success', title: 'Brooklyn Outlet performing well', desc: 'Brooklyn Outlet has maintained an optimal fill rate above 65% across all product lines for 10 consecutive days.' },
+    { type: 'warning', title: 'Weekend Demand Spike Expected', desc: 'Based on historical patterns, demand typically surges 18-25% on weekends. Ensure at-risk stores have sufficient stock before Friday.' },
+  ];
+  const all = [...insights, ...extra];
+  const icons = { danger: '🚨', warning: '⚠️', success: '✅', info: 'ℹ️' };
+  const bgMap = { danger: 'rgba(244,63,94,0.04)', warning: 'rgba(245,158,11,0.04)', success: 'rgba(16,185,129,0.04)', info: 'rgba(40,116,240,0.04)' };
+  const borderMap = { danger: 'rgba(244,63,94,0.2)', warning: 'rgba(245,158,11,0.2)', success: 'rgba(16,185,129,0.2)', info: 'rgba(40,116,240,0.2)' };
+  document.getElementById('insights-list').innerHTML = all.map((ins, i) => `
+    <div style="display:flex;gap:16px;padding:20px;border-radius:12px;background:${bgMap[ins.type]};border:1px solid ${borderMap[ins.type]};margin-bottom:12px;animation:fadeUp 0.4s ease both;animation-delay:${i*0.06}s">
+      <div style="font-size:1.25rem;flex-shrink:0">${icons[ins.type] || '📌'}</div>
+      <div>
+        <div style="font-weight:700;margin-bottom:4px">${ins.title}</div>
+        <div style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6">${ins.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

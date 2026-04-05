@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory | Inventra AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/components.js"></script>
+  <script src="js/data.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar"></div>
+    <div class="main-area">
+      <div id="navbar"></div>
+      <div class="page-content">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Inventory Base</h1><p class="page-subtitle">All products across all stores — with risk highlights</p></div>
+        </div>
+
+        <!-- Filters + Search -->
+        <div class="table-filters">
+          <div class="search-wrap" style="flex:1;max-width:320px">
+            <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+            <input type="text" id="search" placeholder="Search product or store...">
+          </div>
+          <div class="filter-chip active" data-filter="all">All</div>
+          <div class="filter-chip" data-filter="critical">🔴 Critical</div>
+          <div class="filter-chip" data-filter="low">⚠️ Low Stock</div>
+          <div class="filter-chip" data-filter="overstock">📦 Overstock</div>
+          <div class="filter-chip" data-filter="ok">✅ Healthy</div>
+        </div>
+
+        <!-- Summary Row -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px" id="inv-summary"></div>
+
+        <!-- Table -->
+        <div class="card" style="overflow:hidden">
+          <div style="overflow-x:auto">
+            <table class="data-table" id="inv-table">
+              <thead>
+                <tr>
+                  <th style="padding:12px 16px">Store</th>
+                  <th style="padding:12px 16px">Product</th>
+                  <th style="padding:12px 16px">Category</th>
+                  <th style="padding:12px 16px;text-align:right">Stock</th>
+                  <th style="padding:12px 16px;text-align:right">Daily Sales</th>
+                  <th style="padding:12px 16px;text-align:right">Days Left</th>
+                  <th style="padding:12px 16px;text-align:right">Fill Rate</th>
+                  <th style="padding:12px 16px">Risk Status</th>
+                </tr>
+              </thead>
+              <tbody id="inv-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  InventraTheme.init();
+  document.getElementById('sidebar').innerHTML = buildSidebar('inventory');
+  document.getElementById('navbar').innerHTML = buildNavbar('Inventory Base', 'Product stock levels across all stores');
+  renderSummary();
+
+  // Check if arriving from an alert with a store filter
+  const params = new URLSearchParams(window.location.search);
+  const storeParam = params.get('store');
+  const searchInput = document.getElementById('search');
+  if (storeParam && InventraDB.stores[storeParam]) {
+    const storeName = InventraDB.stores[storeParam].name;
+    searchInput.value = storeName;
+    renderTable('all', storeName);
+    // Show a notice banner
+    const banner = document.createElement('div');
+    banner.innerHTML = `<div style="background:rgba(40,116,240,0.08);border:1px solid rgba(40,116,240,0.2);border-radius:var(--radius-md);padding:12px 16px;margin-bottom:16px;font-size:0.875rem;display:flex;justify-content:space-between;align-items:center"><span>📍 Showing inventory for <strong>${storeName}</strong> — arrived from Alerts page.</span><button onclick="this.parentElement.remove(); document.getElementById('search').value=''; renderTable('all','')" style="font-size:0.8rem;color:var(--text-muted);background:none;border:none;cursor:pointer">✕ Clear filter</button></div>`;
+    document.querySelector('.page-content').insertBefore(banner, document.querySelector('.table-filters'));
+  } else {
+    renderTable('all', '');
+  }
+
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      renderTable(chip.dataset.filter, document.getElementById('search').value);
+    });
+  });
+  document.getElementById('search').addEventListener('input', e => {
+    const active = document.querySelector('.filter-chip.active');
+    renderTable(active ? active.dataset.filter : 'all', e.target.value);
+  });
+});
+
+function renderSummary() {
+  const inv = InventraDB.inventory;
+  const total = inv.reduce((s,i)=>s+i.stock,0);
+  const crit = inv.filter(i=>InventraSim.calculateRisk(i).level==='Critical').length;
+  const over = inv.filter(i=>InventraSim.calculateRisk(i).level==='Overstock').length;
+  const ok = inv.filter(i=>InventraSim.calculateRisk(i).level==='OK').length;
+  document.getElementById('inv-summary').innerHTML = [
+    {label:'Total Units',val:total.toLocaleString(),color:'var(--accent-blue)'},
+    {label:'Critical Stockouts',val:crit,color:'var(--accent-rose)'},
+    {label:'Overstock Issues',val:over,color:'var(--accent-amber)'},
+    {label:'Healthy Items',val:ok,color:'var(--accent-emerald)'},
+  ].map(s=>`<div class="card"><div class="card-body" style="padding:16px"><div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:6px">${s.label}</div><div style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:900;color:${s.color}">${s.val}</div></div></div>`).join('');
+}
+
+function renderTable(filter, search) {
+  const inv = JSON.parse(JSON.stringify(InventraDB.inventory)).map(i => ({ ...i, risk: InventraSim.calculateRisk(i) }));
+  const term = (search || '').toLowerCase();
+  const filtered = inv.filter(i => {
+    const matchSearch = !term || i.productName.toLowerCase().includes(term) || InventraDB.stores[i.storeId].name.toLowerCase().includes(term);
+    const matchFilter = filter === 'all' || (filter === 'critical' && i.risk.level === 'Critical') || (filter === 'low' && i.risk.level === 'High') || (filter === 'overstock' && i.risk.level === 'Overstock') || (filter === 'ok' && i.risk.level === 'OK');
+    return matchSearch && matchFilter;
+  });
+
+  const badgeMap = { Critical: 'badge-danger', High: 'badge-warning', Overstock: 'badge-info', OK: 'badge-success' };
+  const rowClass = { Critical: 'row-danger', High: 'row-warning', Overstock: 'row-warning', OK: '' };
+
+  document.getElementById('inv-body').innerHTML = filtered.length === 0
+    ? `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">No matching products found</td></tr>`
+    : filtered.map(i => {
+    const store = InventraDB.stores[i.storeId];
+    const daysLeft = Math.floor(i.stock / i.dailySales);
+    const fillPct = Math.round((i.stock / i.maxCapacity) * 100);
+    const stockColor = i.risk.level === 'Critical' ? 'stock-low' : i.risk.level === 'Overstock' ? 'stock-high' : i.risk.level === 'High' ? 'stock-low' : 'stock-ok';
+    return `<tr class="${rowClass[i.risk.level] || ''}">
+      <td style="padding:14px 16px;font-weight:600">${store.name}</td>
+      <td style="padding:14px 16px">${i.productName}</td>
+      <td style="padding:14px 16px"><span class="badge badge-neutral">${i.category}</span></td>
+      <td style="padding:14px 16px;text-align:right"><span class="${stockColor}">${i.stock}</span></td>
+      <td style="padding:14px 16px;text-align:right;color:var(--text-secondary)">${i.dailySales.toFixed(1)}/day</td>
+      <td style="padding:14px 16px;text-align:right;font-weight:700;color:${daysLeft < 3 ? 'var(--accent-rose)' : daysLeft < 7 ? 'var(--accent-amber)' : 'var(--text-primary)'}">${daysLeft}d</td>
+      <td style="padding:14px 16px;text-align:right">
+        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+          <div class="progress-track" style="width:60px"><div class="progress-fill ${i.risk.level==='Overstock'?'amber':i.risk.level==='Critical'||i.risk.level==='High'?'rose':'emerald'}" style="width:${Math.min(100,fillPct)}%"></div></div>
+          <span style="font-size:0.75rem;font-weight:600;width:32px;text-align:right">${fillPct}%</span>
+        </div>
+      </td>
+      <td style="padding:14px 16px"><span class="badge ${badgeMap[i.risk.level] || 'badge-neutral'}">${i.risk.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
